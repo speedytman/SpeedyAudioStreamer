@@ -13,24 +13,31 @@ android {
         applicationId = "com.speedytman.speedyaudio"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON") } }
     }
+    // Official builds are signed in GitHub Actions with a key kept in repository secrets.
+    // Without it, a build becomes a separate ".dev" app that installs next to the official one.
+    val keystore = System.getenv("SIGNING_KEYSTORE_FILE")
     signingConfigs {
-        // Public on purpose: Android only installs an update over an app signed with the
-        // same key, so every build must share one. Use a private key before publishing.
-        create("shared") {
-            storeFile = file("shared.keystore")
-            storePassword = "android"
-            keyAlias = "shared"
-            keyPassword = "android"
+        if (keystore != null) create("official") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("SIGNING_PASSWORD")
+            keyAlias = "speedyaudio"
+            keyPassword = System.getenv("SIGNING_PASSWORD")
         }
     }
     buildTypes {
-        release { signingConfig = signingConfigs.getByName("shared") }
-        debug { signingConfig = signingConfigs.getByName("shared") }
+        release {
+            signingConfig = signingConfigs.getByName(if (keystore != null) "official" else "debug")
+            if (keystore == null) {
+                applicationIdSuffix = ".dev"
+                versionNameSuffix = "-dev"
+            }
+        }
+        debug { applicationIdSuffix = ".dev" }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
     buildFeatures { compose = true }

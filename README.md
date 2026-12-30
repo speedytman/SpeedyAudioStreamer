@@ -47,7 +47,8 @@ To launch it at sign-in, right-click the green icon and tick **Start with Window
 2. Open **Speedy Audio** and allow notifications; that is where the mute button lives.
 3. Tap **Connect** next to your PC, then click **Yes** on the PC. That is only needed once.
 
-To update, install the newer version over the old one. To uninstall from the PC, untick **Start
+To update, install the newer version over the old one. (Coming from v0.1.0, uninstall the phone app first;
+its signing key has changed.) To uninstall from the PC, untick **Start
 with Windows**, quit from the icon's menu, and delete the exe and the `%APPDATA%\SpeedyAudio` folder.
 
 ## Troubleshooting
@@ -175,9 +176,16 @@ GitHub publishes a release with both downloads. To release:
 2. In `android/app/build.gradle.kts`, set `versionName` to match and add 1 to `versionCode`.
 3. Merge to `main`.
 
-The Android signing key in this repository is public, so an APK's signature does not prove where it
-came from. Download only from this repository's releases, and use your own private key if you
-distribute a fork.
+Releases are signed with a private key stored in the repository secrets `SIGNING_KEYSTORE` (a PKCS12
+file in base64, key alias `speedyaudio`) and `SIGNING_PASSWORD`. Without them nothing is released. Builds
+made without the key, including yours, become a separate `.dev` app that installs next to the official one.
+
+To check that an APK is official, run `apksigner verify --print-certs SpeedyAudio.apk`. From v0.1.1 on,
+the certificate's SHA-256 digest is:
+
+```
+b9b2f5fc30c6d874dbf6464d63572646945ef7a08efe0a3e7bfab5ccf75516b7
+```
 
 ### Contributing
 
@@ -186,5 +194,11 @@ PC's name (buffer, dropouts, recovered), the phone and headphone models, and how
 
 Good places to start: per-app capture, choosing the output device, phone microphone to PC,
 encryption, and a Quick Settings tile.
+
+## License
+
+[MIT with the Commons Clause](LICENSE). You may use, change and share Speedy Audio for free, but you may
+not sell it, or sell a product or service whose value comes mainly from it. Keep the license notice
+in copies.
 
 Speedy Audio is not affiliated with AudioRelay.

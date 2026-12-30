@@ -20,20 +20,35 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.build.outputs.signed }}
     defaults: { run: { working-directory: android } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - run: ./gradlew --no-daemon assembleRelease lintRelease
+      # Only main gets the private key, and only if both secrets are set.
+      - id: build
+        env:
+          KEYSTORE: ${{ github.ref == 'refs/heads/main' && secrets.SIGNING_KEYSTORE || '' }}
+          PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.SIGNING_PASSWORD || '' }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            export SIGNING_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+            export SIGNING_PASSWORD="$(printf %s "$PASSWORD" | tr -d '[:space:]')"
+            printf %s "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$SIGNING_KEYSTORE_FILE"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+          ./gradlew --no-daemon assembleRelease lintRelease
       - uses: actions/upload-artifact@v4
         with:
           name: SpeedyAudio-Android
           path: android/app/build/outputs/apk/release/app-release.apk
 
-  # Publishes a release when main carries a version that has none yet.
+  # Publishes a release when main carries a version that has none yet. Skipped if the
+  # signing secrets are missing, so an APK without the official key is never published.
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.android.outputs.signed == 'true'
     needs: [windows, android]
     runs-on: ubuntu-latest
     permissions:
