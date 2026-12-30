@@ -23,7 +23,8 @@ Priorities, in order: no dropouts, low delay, connecting without effort, small a
 - **Keep `stream.cpp` and `client.cpp` free of Android headers**, so the simulator can run on a desktop.
   Android-only code belongs in `output.h` and `jni.cpp`.
 - **`Mode` is defined in both** `stream.h` and `Hub.kt`; the order must match.
-- **Do not replace `shared.keystore`** without telling users: they would have to uninstall to update.
+- **Never commit or print signing keys.** The official key exists only in repository secrets and the owner's
+  backup. Replacing it forces every user to uninstall before updating.
 
 ## Before you finish
 
