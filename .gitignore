@@ -1,0 +1,7 @@
+target/
+*.exe
+.gradle/
+build/
+.cxx/
+local.properties
+.idea/
