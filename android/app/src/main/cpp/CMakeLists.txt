@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(speedyaudio CXX)
+set(CMAKE_CXX_STANDARD 17)
+add_library(speedyaudio SHARED stream.cpp client.cpp jni.cpp)
+target_compile_options(speedyaudio PRIVATE -O2 -Wall -Wextra)
+target_link_libraries(speedyaudio aaudio log)
